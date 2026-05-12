@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Note - NoteFlow{% endblock %}
+
+{% block content %}
+<div class="form-container animate-fade" style="text-align: center;">
+    <div style="color: var(--accent); font-size: 4rem; margin-bottom: 1.5rem;">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+    <h1 style="margin-bottom: 1rem;">Delete this note?</h1>
+    <p style="color: var(--text-muted); margin-bottom: 2.5rem;">
+        Are you sure you want to delete "<strong>{{ object.title }}</strong>"? This action cannot be undone.
+    </p>
+
+    <form method="post">
+        {% csrf_token %}
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-primary" style="background: var(--accent); flex: 1;">Yes, Delete</button>
+            <a href="{% url 'note-detail' object.pk %}" class="btn btn-outline" style="flex: 1;">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

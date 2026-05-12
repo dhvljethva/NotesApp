@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block title %}Super Admin Panel - NoteFlow{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <header style="margin-bottom: 3rem; display: flex; justify-content: space-between; align-items: flex-end;">
+        <div>
+            <h1 style="font-size: 3.5rem; font-weight: 900; letter-spacing: -0.06em; color: var(--text-main);">Super Admin Panel</h1>
+            <p style="color: var(--text-muted); font-size: 1.1rem;">Full system control and user management</p>
+        </div>
+        <div style="background: var(--primary); color: white; padding: 0.5rem 1rem; border-radius: 0.5rem; font-weight: 700; font-size: 0.8rem;">
+            SUPERUSER ACCESS
+        </div>
+    </header>
+
+    <!-- Global Stats -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 4rem;">
+        <div class="note-card" style="text-align: center; background: linear-gradient(135deg, var(--bg-card), rgba(99, 102, 241, 0.05));">
+            <div style="font-size: 2.5rem; font-weight: 800; color: var(--primary);">{{ all_users.count }}</div>
+            <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase;">Total Accounts</div>
+        </div>
+        <div class="note-card" style="text-align: center;">
+            <div style="font-size: 2.5rem; font-weight: 800; color: #10b981;">{{ total_notes }}</div>
+            <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase;">System Notes</div>
+        </div>
+        <div class="note-card" style="text-align: center;">
+            <div style="font-size: 2.5rem; font-weight: 800; color: #f59e0b;">{{ pending_notes }}</div>
+            <div style="color: var(--text-muted); font-size: 0.8rem; font-weight: 700; text-transform: uppercase;">Pending Review</div>
+        </div>
+    </div>
+
+    <!-- User Management Section -->
+    <section style="margin-bottom: 5rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+            <h2 style="font-size: 2rem; font-weight: 800;"><i class="fa-solid fa-users-gear" style="color: var(--primary);"></i> User Management</h2>
+        </div>
+        
+        <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 1.5rem; overflow: hidden; box-shadow: var(--shadow);">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="background: var(--bg-main); border-bottom: 1px solid var(--border);">
+                        <th style="padding: 1.25rem 1.5rem;">Username</th>
+                        <th style="padding: 1.25rem 1.5rem;">Email</th>
+                        <th style="padding: 1.25rem 1.5rem;">Role</th>
+                        <th style="padding: 1.25rem 1.5rem;">Status</th>
+                        <th style="padding: 1.25rem 1.5rem;">Joined</th>
+                        <th style="padding: 1.25rem 1.5rem;">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in all_users %}
+                    <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;" onmouseover="this.style.background='var(--bg-main)'" onmouseout="this.style.background='transparent'">
+                        <td style="padding: 1.25rem 1.5rem; font-weight: 700;">{{ u.username }}</td>
+                        <td style="padding: 1.25rem 1.5rem; color: var(--text-muted);">{{ u.email }}</td>
+                        <td style="padding: 1.25rem 1.5rem;">
+                            {% if u.is_superuser %}
+                                <span style="color: #ef4444; font-weight: 800; font-size: 0.75rem;">SUPERADMIN</span>
+                            {% elif u.is_staff %}
+                                <span style="color: var(--primary); font-weight: 800; font-size: 0.75rem;">STAFF</span>
+                            {% else %}
+                                <span style="color: var(--text-muted); font-size: 0.75rem;">USER</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1.25rem 1.5rem;">
+                            {% if u.is_active %}
+                                <span style="color: #10b981; font-weight: 700; font-size: 0.85rem;"><i class="fa-solid fa-circle-check"></i> Active</span>
+                            {% else %}
+                                <span style="color: #f43f5e; font-weight: 700; font-size: 0.85rem;"><i class="fa-solid fa-circle-xmark"></i> Blocked</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 1.25rem 1.5rem; font-size: 0.85rem; color: var(--text-muted);">{{ u.date_joined|date:"M d, Y" }}</td>
+                        <td style="padding: 1.25rem 1.5rem;">
+                            {% if not u.is_superuser %}
+                            <form action="{% url 'user-toggle-status' u.pk %}" method="POST">
+                                {% csrf_token %}
+                                <button type="submit" class="btn {% if u.is_active %}btn-outline{% else %}btn-primary{% endif %}" style="padding: 0.4rem 1rem; font-size: 0.75rem; {% if u.is_active %}color: #f43f5e; border-color: #f43f5e;{% else %}background: #10b981;{% endif %}">
+                                    {% if u.is_active %}Block User{% else %}Unblock User{% endif %}
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Global Note Moderation -->
+    <section>
+        <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 2rem;"><i class="fa-solid fa-file-shield" style="color: #10b981;"></i> Global Content Review</h2>
+        <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 1.5rem; overflow: hidden; box-shadow: var(--shadow);">
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                <thead>
+                    <tr style="background: var(--bg-main); border-bottom: 1px solid var(--border);">
+                        <th style="padding: 1.25rem 1.5rem;">Author</th>
+                        <th style="padding: 1.25rem 1.5rem;">Title</th>
+                        <th style="padding: 1.25rem 1.5rem;">Status</th>
+                        <th style="padding: 1.25rem 1.5rem;">Mod Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for note in all_notes %}
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 1.25rem 1.5rem;"><strong>{{ note.user.username }}</strong></td>
+                        <td style="padding: 1.25rem 1.5rem;">{{ note.title }}</td>
+                        <td style="padding: 1.25rem 1.5rem;">
+                            <span style="padding: 0.3rem 0.8rem; border-radius: 2rem; font-size: 0.75rem; font-weight: 800; 
+                                {% if note.status == 'approved' %} background: rgba(16, 185, 129, 0.1); color: #10b981;
+                                {% elif note.status == 'declined' %} background: rgba(244, 63, 94, 0.1); color: #f43f5e;
+                                {% else %} background: rgba(245, 158, 11, 0.1); color: #f59e0b; {% endif %}">
+                                {{ note.get_status_display|upper }}
+                            </span>
+                        </td>
+                        <td style="padding: 1.25rem 1.5rem;">
+                            <div style="display: flex; gap: 0.5rem;">
+                                <a href="{% url 'note-detail' note.pk %}" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.75rem;"><i class="fa-solid fa-eye"></i></a>
+                                <form action="{% url 'note-approve' note.pk %}" method="POST" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary" style="background: #10b981; padding: 0.4rem 1rem; font-size: 0.75rem;" {% if note.status == 'approved' %}disabled{% endif %}>Approve</button>
+                                </form>
+                                <form action="{% url 'note-decline' note.pk %}" method="POST" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary" style="background: #f43f5e; padding: 0.4rem 1rem; font-size: 0.75rem;" {% if note.status == 'declined' %}disabled{% endif %}>Reject</button>
+                                </form>
+                                <a href="{% url 'note-delete' note.pk %}" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.75rem; color: #ef4444; border-color: #ef4444;"><i class="fa-solid fa-trash-can"></i></a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+{% endblock %}

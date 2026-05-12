@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}New Category - NoteFlow{% endblock %}
+
+{% block content %}
+<div class="form-container animate-fade">
+    <h1 style="margin-bottom: 2rem;">Create a Category</h1>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">Organize your notes better by creating custom categories.</p>
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="{{ form.name.id_for_label }}">Category Name</label>
+            {{ form.name }}
+            {{ form.name.errors }}
+        </div>
+
+        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Create Category</button>
+            <a href="{% url 'note-list' %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

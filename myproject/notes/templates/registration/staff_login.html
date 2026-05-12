@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff Login - NoteFlow{% endblock %}
+
+{% block content %}
+<div class="form-container animate-fade" style="max-width: 450px; border-top: 5px solid var(--primary);">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <i class="fa-solid fa-user-shield" style="font-size: 3rem; color: var(--primary); margin-bottom: 1rem;"></i>
+        <h1 style="font-weight: 900; letter-spacing: -0.05em;">Staff Portal</h1>
+        <p style="color: var(--text-muted);">Internal Administration Access Only</p>
+    </div>
+
+    {% if form.errors %}
+        <div style="background: rgba(244, 63, 94, 0.1); color: var(--accent); padding: 1rem; border-radius: 0.75rem; margin-bottom: 1.5rem; font-size: 0.9rem;">
+            Invalid staff credentials.
+        </div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="id_username">Username</label>
+            <input type="text" name="username" id="id_username" class="form-control" required>
+        </div>
+        <div class="form-group">
+            <label for="id_password">Password</label>
+            <input type="password" name="password" id="id_password" class="form-control" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Authorize Access</button>
+    </form>
+
+    <div style="text-align: center; margin-top: 2rem; font-size: 0.8rem; color: var(--text-muted);">
+        <i class="fa-solid fa-circle-info"></i> Standard user accounts cannot log in here.
+    </div>
+</div>
+{% endblock %}

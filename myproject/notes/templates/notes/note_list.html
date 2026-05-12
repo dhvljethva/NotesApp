@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}My Notes - NoteFlow{% endblock %}
+
+{% block content %}
+<header class="animate-fade">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h1 style="font-weight: 800; font-size: 2.5rem; letter-spacing: -0.05em;">Your Workspace</h1>
+        <p style="color: var(--text-muted);">{{ notes.count }} notes found</p>
+    </div>
+
+    <form method="get" class="search-container">
+        <input type="text" name="q" placeholder="Search your notes..." class="search-input" value="{{ request.GET.q }}">
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-magnifying-glass"></i></button>
+    </form>
+
+    <div class="category-chips">
+        <a href="{% url 'note-list' %}" class="chip {% if not request.GET.category %}active{% endif %}">All Notes</a>
+        {% for cat in categories %}
+            <a href="?category={{ cat.id }}" class="chip {% if request.GET.category == cat.id|stringformat:'s' %}active{% endif %}">
+                {{ cat.name }}
+            </a>
+        {% endfor %}
+    </div>
+</header>
+
+{% if notes %}
+    <div class="note-grid">
+        {% for note in notes %}
+            <div class="note-card animate-fade" style="animation-delay: {{ forloop.counter0|add:1 }}00ms;" onclick="window.location.href='{% url 'note-detail' note.pk %}'">
+                {% if note.is_pinned %}
+                    <div class="pinned-badge"><i class="fa-solid fa-thumbtack"></i></div>
+                {% endif %}
+                <h3 class="note-title">{{ note.title }}</h3>
+                <p class="note-excerpt">{{ note.content }}</p>
+                
+                {% if note.attachment %}
+                    <div style="margin: 1rem 0; border-radius: 0.5rem; overflow: hidden; height: 120px;">
+                        <img src="{{ note.attachment.url }}" style="width: 100%; height: 100%; object-fit: cover;" alt="attachment">
+                    </div>
+                {% endif %}
+
+                <div class="note-footer">
+                    <span><i class="fa-regular fa-clock"></i> {{ note.updated_at|date:"M d, Y" }}</span>
+                    <span style="padding: 0.1rem 0.5rem; border-radius: 1rem; font-size: 0.65rem; font-weight: 700; 
+                        {% if note.status == 'approved' %} background: rgba(16, 185, 129, 0.1); color: #10b981;
+                        {% elif note.status == 'declined' %} background: rgba(244, 63, 94, 0.1); color: #f43f5e;
+                        {% else %} background: rgba(245, 158, 11, 0.1); color: #f59e0b; {% endif %}">
+                        {{ note.get_status_display }}
+                    </span>
+                    {% if note.category %}
+                        <span style="background: var(--bg-main); padding: 0.25rem 0.6rem; border-radius: 0.5rem; font-size: 0.7rem;">
+                            {{ note.category.name }}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div style="text-align: center; padding: 6rem 2rem; background: var(--bg-card); border-radius: 1.5rem; border: 1px dashed var(--border); margin-top: 2rem;">
+        <i class="fa-solid fa-note-sticky" style="font-size: 3rem; color: var(--border); margin-bottom: 1rem;"></i>
+        <h2 style="color: var(--text-muted);">No notes found</h2>
+        <p style="margin-bottom: 2rem;">Start capturing your thoughts today.</p>
+        <a href="{% url 'note-create' %}" class="btn btn-primary">Create Your First Note</a>
+    </div>
+{% endif %}
+{% endblock %}

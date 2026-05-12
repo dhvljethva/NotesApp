@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}NoteFlow - Capture Your Thoughts Seamlessly{% endblock %}
+
+{% block content %}
+<section class="hero animate-fade" style="text-align: center; padding: 6rem 1rem;">
+    <h1 style="font-size: 4.5rem; font-weight: 900; letter-spacing: -0.06em; line-height: 1; margin-bottom: 1.5rem; background: linear-gradient(135deg, var(--primary), #a855f7); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+        Capture Your Thoughts,<br>Elevate Your Life.
+    </h1>
+    <p style="font-size: 1.4rem; color: var(--text-muted); max-width: 700px; margin: 0 auto 3rem; line-height: 1.6;">
+        The ultimate notes management system designed for thinkers, creators, and doers. Simple, secure, and stunningly beautiful.
+    </p>
+    <div style="display: flex; gap: 1rem; justify-content: center;">
+        {% if user.is_authenticated %}
+            <a href="{% url 'note-list' %}" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Go to Dashboard</a>
+        {% else %}
+            <a href="{% url 'signup' %}" class="btn btn-primary" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Get Started for Free</a>
+            <a href="#features" class="btn btn-outline" style="padding: 1rem 2.5rem; font-size: 1.1rem;">Learn More</a>
+        {% endif %}
+    </div>
+</section>
+
+<section id="features" class="note-grid animate-fade" style="padding: 4rem 0;">
+    <div class="note-card" style="text-align: center; padding: 3rem;">
+        <i class="fa-solid fa-bolt" style="font-size: 2.5rem; color: var(--primary); margin-bottom: 1.5rem;"></i>
+        <h3>Lightning Fast</h3>
+        <p style="color: var(--text-muted); margin-top: 1rem;">Instantly capture ideas before they fade away. Optimized for speed and clarity.</p>
+    </div>
+    <div class="note-card" style="text-align: center; padding: 3rem;">
+        <i class="fa-solid fa-shield-halved" style="font-size: 2.5rem; color: #10b981; margin-bottom: 1.5rem;"></i>
+        <h3>Private & Secure</h3>
+        <p style="color: var(--text-muted); margin-top: 1rem;">Your notes are yours alone. Each user manages their own encrypted workspace.</p>
+    </div>
+    <div class="note-card" style="text-align: center; padding: 3rem;">
+        <i class="fa-solid fa-wand-magic-sparkles" style="font-size: 2.5rem; color: #f43f5e; margin-bottom: 1.5rem;"></i>
+        <h3>Rich Aesthetics</h3>
+        <p style="color: var(--text-muted); margin-top: 1rem;">Experience a premium design that makes writing a joy every single day.</p>
+    </div>
+</section>
+
+<section style="background: var(--bg-card); border-radius: 2rem; padding: 4rem; margin-top: 4rem; border: 1px solid var(--border); text-align: center;" class="animate-fade">
+    <h2 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem;">Ready to start writing?</h2>
+    <p style="color: var(--text-muted); margin-bottom: 2rem;">Join thousands of users who have streamlined their workflow with NoteFlow.</p>
+    <a href="{% url 'signup' %}" class="btn btn-primary" style="padding: 1rem 3rem;">Create Your Account</a>
+</section>
+{% endblock %}

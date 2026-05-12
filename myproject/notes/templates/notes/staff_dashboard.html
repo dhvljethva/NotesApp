@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Staff Dashboard - NoteFlow{% endblock %}
+
+{% block content %}
+<div class="animate-fade">
+    <header style="margin-bottom: 3rem;">
+        <h1 style="font-size: 3rem; font-weight: 900; letter-spacing: -0.06em;">Admin Control Center</h1>
+        <p style="color: var(--text-muted);">Manage users and moderate content</p>
+    </header>
+
+    <!-- Stats Cards -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 3rem;">
+        <div class="note-card" style="text-align: center; border-left: 4px solid var(--primary);">
+            <div style="font-size: 2.5rem; font-weight: 800; color: var(--primary);">{{ user_count }}</div>
+            <div style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Active Users</div>
+        </div>
+        <div class="note-card" style="text-align: center; border-left: 4px solid #10b981;">
+            <div style="font-size: 2.5rem; font-weight: 800; color: #10b981;">{{ all_notes.count }}</div>
+            <div style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Total Notes</div>
+        </div>
+        <div class="note-card" style="text-align: center; border-left: 4px solid #f59e0b;">
+            <div style="font-size: 2.5rem; font-weight: 800; color: #f59e0b;">{{ staff_count }}</div>
+            <div style="color: var(--text-muted); font-size: 0.9rem; font-weight: 600; text-transform: uppercase;">Staff Members</div>
+        </div>
+    </div>
+
+    <h2 style="margin-bottom: 1.5rem; font-weight: 800;">Recent Notes for Review</h2>
+    
+    <div style="background: var(--bg-card); border: 1px solid var(--border); border-radius: 1.5rem; overflow: hidden;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="background: var(--bg-main); border-bottom: 1px solid var(--border);">
+                    <th style="padding: 1rem 1.5rem;">User</th>
+                    <th style="padding: 1rem 1.5rem;">Note Title</th>
+                    <th style="padding: 1rem 1.5rem;">Status</th>
+                    <th style="padding: 1rem 1.5rem;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for note in all_notes %}
+                <tr style="border-bottom: 1px solid var(--border);">
+                    <td style="padding: 1rem 1.5rem; font-weight: 600;">{{ note.user.username }}</td>
+                    <td style="padding: 1rem 1.5rem;">{{ note.title }}</td>
+                    <td style="padding: 1rem 1.5rem;">
+                        <span style="padding: 0.25rem 0.75rem; border-radius: 2rem; font-size: 0.8rem; font-weight: 700; 
+                            {% if note.status == 'approved' %} background: rgba(16, 185, 129, 0.1); color: #10b981;
+                            {% elif note.status == 'declined' %} background: rgba(244, 63, 94, 0.1); color: #f43f5e;
+                            {% else %} background: rgba(245, 158, 11, 0.1); color: #f59e0b; {% endif %}">
+                            {{ note.get_status_display }}
+                        </span>
+                    </td>
+                    <td style="padding: 1rem 1.5rem;">
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="{% url 'note-detail' note.pk %}" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;"><i class="fa-solid fa-eye"></i></a>
+                            <a href="{% url 'note-update' note.pk %}" class="btn btn-outline" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;"><i class="fa-solid fa-pen"></i></a>
+                            
+                            <form action="{% url 'note-approve' note.pk %}" method="POST" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary" style="background: #10b981; padding: 0.4rem 0.8rem; font-size: 0.8rem;" {% if note.status == 'approved' %}disabled{% endif %}>Approve</button>
+                            </form>
+                            
+                            <form action="{% url 'note-decline' note.pk %}" method="POST" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary" style="background: #f43f5e; padding: 0.4rem 0.8rem; font-size: 0.8rem;" {% if note.status == 'declined' %}disabled{% endif %}>Decline</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" style="padding: 3rem; text-align: center; color: var(--text-muted);">No notes available to moderate.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
